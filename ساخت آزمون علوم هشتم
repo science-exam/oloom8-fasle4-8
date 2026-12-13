@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون علوم هشتم | فصل ۴ تا ۸</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f1f5f9;color:#172554;
+  line-height:1.9
+}
+.container{
+  max-width:850px;margin:20px auto;
+  background:white;padding:24px;
+  border-radius:18px;
+  box-shadow:0 4px 18px #00000012
+}
+h1{text-align:center;color:#155e75;font-size:25px}
+h2{font-size:20px;color:#0f766e}
+.info{text-align:center;color:#475569}
+input{
+  width:100%;padding:13px;margin:8px 0 16px;
+  border:1px solid #cbd5e1;border-radius:9px;
+  font-size:16px;font-family:inherit
+}
+button{
+  border:0;border-radius:9px;padding:11px 18px;
+  font-family:inherit;font-size:15px;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#0f766e;color:white}
+.secondary{background:#e2e8f0;color:#172554}
+.danger{background:#b91c1c;color:white}
+#timer{
+  background:#ecfeff;color:#155e75;
+  border-radius:10px;padding:10px;text-align:center;
+  font-size:20px;font-weight:bold;margin:16px 0
+}
+.progress{
+  height:9px;background:#e2e8f0;border-radius:20px;
+  overflow:hidden;margin:12px 0 20px
+}
+#progressBar{height:100%;width:0;background:#0d9488}
+.option{
+  display:block;padding:12px;margin:10px 0;
+  border:1px solid #cbd5e1;border-radius:10px;
+  cursor:pointer;background:white
+}
+.option.selected{background:#ccfbf1;border-color:#0f766e}
+.option input{width:auto;margin:0 0 0 8px}
+.question-nav{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:8px;margin:18px 0
+}
+.question-nav button{background:#e2e8f0}
+.question-nav button.answered{background:#99f6e4}
+.question-nav button.current{outline:3px solid #0f766e}
+.actions{
+  display:flex;gap:10px;justify-content:space-between;
+  flex-wrap:wrap;margin-top:20px
+}
+.note{
+  background:#fffbeb;padding:12px;border-radius:9px;
+  color:#92400e;font-size:14px
+}
+.hidden{display:none!important}
+#message{text-align:center;padding:20px;font-weight:bold}
+@media(max-width:500px){
+  .container{padding:16px}
+  .question-nav{grid-template-columns:repeat(4,1fr)}
+  .actions button{flex:1}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>آزمون علوم تجربی پایه هشتم</h1>
+  <p class="info">فصل‌های ۴ تا ۸ | ۲۰ سؤال | مدت آزمون: ۲۰ دقیقه</p>
+
+  <section id="startSection">
+    <div class="note">
+      هر سؤال یک نمره دارد و نمره کل آزمون ۲۰ است.
+      پس از شروع آزمون، زمان محاسبه می‌شود.
+      پاسخ به تمام سؤال‌ها الزامی است.
+    </div>
+
+    <h2>مشخصات دانش‌آموز</h2>
+    <label for="studentName">نام و نام خانوادگی:</label>
+    <input id="studentName" type="text" maxlength="80"
+      placeholder="نام و نام خانوادگی خود را وارد کنید">
+
+    <button class="primary" onclick="startExam()">شروع آزمون</button>
+  </section>
+
+  <section id="examSection" class="hidden">
+    <div id="timer">۲۰:۰۰</div>
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <p id="questionCounter"></p>
+    <h2 id="questionText"></h2>
+    <div id="options"></div>
+
+    <h2>انتخاب شماره سؤال</h2>
+    <div id="questionNav" class="question-nav"></div>
+
+    <div class="actions">
+      <button class="secondary" onclick="previousQuestion()">سؤال قبلی</button>
+      <button class="primary" onclick="nextQuestion()">سؤال بعدی</button>
+      <button class="danger" onclick="finishExam(false)">ثبت و پایان آزمون</button>
+    </div>
+  </section>
+
+  <section id="resultSection" class="hidden">
+    <div id="message"></div>
+  </section>
+</div>
+
+<script>
+const SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycbyEC7_fX5fGzGiFVwnYfjoeg3ncxp5P4o8sCRptJ4jVZ3EWtOajpaFE1YCMvIw6uloAGQ/exec";
+
+const originalQuestions = [
+{
+ q:"کدام‌یک از اعمال زیر یک فعالیت انعکاسی محسوب نمی‌شود؟",
+ o:["ریزش اشک","پلک زدن","فکر کردن","سرفه"],
+ a:2
+},
+{
+ q:"بندبازان و افرادی که ژیمناستیک کار می‌کنند، کدام قسمت از مغز خود را تقویت کرده‌اند؟",
+ o:["مخ","مخچه","ساقه مغز","بصل‌النخاع"],
+ a:1
+},
+{
+ q:"مرکز کنترل کدام‌یک از فعالیت‌های زیر در بصل‌النخاع قرار ندارد؟",
+ o:["تنفس","ضربان قلب","فشار خون","راه رفتن"],
+ a:3
+},
+{
+ q:"کدام‌یک از گزینه‌های زیر رابط بین مغز و بخش محیطی دستگاه عصبی می‌باشد؟",
+ o:["مخچه","مخ","نخاع","بصل‌النخاع"],
+ a:2
+},
+{
+ q:"در کدام قسمت گوش، گیرنده‌های صوتی وجود دارد؟",
+ o:["استخوانچه","لاله گوش","مجرای شنوایی","بخش حلزونی"],
+ a:3
+},
+{
+ q:"اگر استخوانی را برای چند روز در اسید نگه داریم:",
+ o:["نرم‌تر می‌شود","شکننده‌تر می‌شود","تغییری نمی‌کند","مستحکم‌تر می‌شود"],
+ a:0
+},
+{
+ q:"غضروف‌ها برای تبدیل‌شدن به استخوان به جذب کدام ماده معدنی نیاز دارند؟",
+ o:["گوگرد","کلسیم","پتاسیم","سدیم"],
+ a:1
+},
+{
+ q:"در کدام‌یک از گزینه‌های زیر غضروف وجود ندارد؟",
+ o:["نرمه گوش","نوک بینی","زانو","ستون مهره‌ها"],
+ a:0
+},
+{
+ q:"هورمون‌های کدام غده برای غلبه بر استرس هنگام امتحان علوم در بدن ما ترشح می‌شوند؟",
+ o:["هیپوفیز","پانکراس","فوق کلیه","تیروئید"],
+ a:2
+},
+{
+ q:"اگر پانکراس فردی دچار آسیب شود، کدام‌یک از موارد زیر دچار اختلال می‌شود؟",
+ o:["رشد بدن","میزان قند خون","میزان کلسیم خون","سوخت‌وساز یاخته‌ها"],
+ a:1
+},
+{
+ q:"چند لحظه پس از خوردن غذا در کبد چه اتفاقی می‌افتد؟ تبدیل ...",
+ o:["سلولز به انسولین","سلولز به گلیکوژن","گلوکز به انسولین","گلوکز به گلیکوژن"],
+ a:3
+},
+{
+ q:"کدام غده علاوه بر اینکه تحت نظارت مغز است، با ترشح بعضی از هورمون‌ها در تنظیم فعالیت غدد دخالت دارد؟",
+ o:["هیپوفیز","پاراتیروئید","فوق کلیه","لوزالمعده"],
+ a:0
+},
+{
+ q:"کدام‌یک از صفات زیر جزء صفات ارثی نمی‌باشد؟",
+ o:["گروه خونی","چال روی گونه","لهجه در زبان","رنگ چشم"],
+ a:2
+},
+{
+ q:"کدام جاندار برای تولید ژنتیکی انسولین انسانی مناسب‌تر است؟",
+ o:["باکتری","جلبک","جوانه گندم","قارچ ذره‌بینی"],
+ a:0
+},
+{
+ q:"ژن‌ها دارای اطلاعات و دستورالعمل‌هایی برای تولید چه موادی در یاخته‌اند؟",
+ o:["ویتامین‌ها","کربوهیدرات‌ها","پروتئین‌ها","مواد معدنی"],
+ a:2
+},
+{
+ q:"اگر یک یاخته ۴۶ فام‌تنی، ۱۰ بار تقسیم یاخته‌ای انجام دهد، آخرین یاخته تقسیم‌شده چه تعداد فام‌تن دارد؟",
+ o:["۴۶۰","۴۶","۴۶ به توان ۱۰","۲۳۰"],
+ a:1
+},
+{
+ q:"کدام‌یک از موارد زیر نتیجه تولیدمثل جنسی می‌باشد؟",
+ o:["تولید هاگ","تولید باکتری","تولید برگ","تولید دانه"],
+ a:3
+},
+{
+ q:"اگر تولیدمثل باکتری هر ۲۰ دقیقه یک‌بار انجام شود، بعد از یک ساعت از یک باکتری چه تعداد باکتری تولید می‌شود؟",
+ o:["۶ باکتری","۸ باکتری","۱۰ باکتری","۱۶ باکتری"],
+ a:1
+},
+{
+ q:"امکان از بین رفتن گامت‌های کدام جاندار قبل از لقاح بیشتر است؟",
+ o:["گنجشک","گوسفند","قورباغه","میمون"],
+ a:2
+},
+{
+ q:"میوه از رشد جنسی کدام قسمت گیاهان حاصل می‌شود؟",
+ o:["تخمدان","کلاله","گلبرگ","لوله گرده"],
+ a:0
+}
+];
+
+let questions = [];
+let answers = {};
+let currentQuestion = 0;
+let remainingSeconds = 1200;
+let timerInterval = null;
+let examStartedAt = 0;
+let studentName = "";
+let submitted = false;
+
+function shuffle(array){
+  const copy = [...array];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function startExam(){
+  const nameInput = document.getElementById("studentName");
+  studentName = nameInput.value.trim();
+
+  if(!studentName){
+    alert("لطفاً نام و نام خانوادگی خود را وارد کنید.");
+    nameInput.focus();
+    return;
+  }
+
+  questions = shuffle(originalQuestions).map((q,index)=>{
+    const correctText = q.o[q.a];
+    const shuffledOptions = shuffle(q.o);
+    return {
+      id:index,
+      q:q.q,
+      o:shuffledOptions,
+      correct:shuffledOptions.indexOf(correctText)
+    };
+  });
+
+  answers = {};
+  currentQuestion = 0;
+  remainingSeconds = 1200;
+  examStartedAt = Date.now();
+
+  document.getElementById("startSection").classList.add("hidden");
+  document.getElementById("examSection").classList.remove("hidden");
+
+  renderQuestion();
+  updateNavigation();
+  updateTimer();
+
+  timerInterval = setInterval(()=>{
+    remainingSeconds--;
+    updateTimer();
+
+    if(remainingSeconds<=0){
+      clearInterval(timerInterval);
+      finishExam(true);
+    }
+  },1000);
+}
+
+function toPersianNumber(value){
+  return String(value).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function updateTimer(){
+  const min = Math.floor(remainingSeconds/60);
+  const sec = remainingSeconds%60;
+  document.getElementById("timer").textContent =
+    toPersianNumber(String(min).padStart(2,"0")+":"+
+    String(sec).padStart(2,"0"));
+
+  if(remainingSeconds<=60){
+    document.getElementById("timer").style.color="#b91c1c";
+  }
+}
+
+function renderQuestion(){
+  const q = questions[currentQuestion];
+
+  document.getElementById("questionCounter").textContent =
+    "سؤال "+toPersianNumber(currentQuestion+1)+" از ۲۰";
+
+  document.getElementById("questionText").textContent=q.q;
+
+  const optionsDiv=document.getElementById("options");
+  optionsDiv.innerHTML="";
+
+  q.o.forEach((option,index)=>{
+    const label=document.createElement("label");
+    label.className="option"+
+      (answers[currentQuestion]===index?" selected":"");
+
+    const radio=document.createElement("input");
+    radio.type="radio";
+    radio.name="answer";
+    radio.checked=answers[currentQuestion]===index;
+
+    radio.addEventListener("change",()=>{
+      answers[currentQuestion]=index;
+      renderQuestion();
+      updateNavigation();
+    });
+
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(
+      " گزینه "+toPersianNumber(index+1)+": "+option
+    ));
+
+    optionsDiv.appendChild(label);
+  });
+
+  document.getElementById("progressBar").style.width =
+    ((Object.keys(answers).length/20)*100)+"%";
+}
+
+function updateNavigation(){
+  const nav=document.getElementById("questionNav");
+  nav.innerHTML="";
+
+  questions.forEach((q,index)=>{
+    const btn=document.createElement("button");
+    btn.textContent=toPersianNumber(index+1);
+
+    if(answers[index]!==undefined) btn.classList.add("answered");
+    if(index===currentQuestion) btn.classList.add("current");
+
+    btn.addEventListener("click",()=>{
+      currentQuestion=index;
+      renderQuestion();
+      updateNavigation();
+    });
+
+    nav.appendChild(btn);
+  });
+}
+
+function nextQuestion(){
+  if(currentQuestion<19){
+    currentQuestion++;
+    renderQuestion();
+    updateNavigation();
+  }
+}
+
+function previousQuestion(){
+  if(currentQuestion>0){
+    currentQuestion--;
+    renderQuestion();
+    updateNavigation();
+  }
+}
+
+async function finishExam(autoFinish){
+  if(submitted) return;
+
+  const unanswered=questions.filter((q,index)=>
+    answers[index]===undefined
+  ).length;
+
+  if(!autoFinish && unanswered>0){
+    const go=confirm(
+      "هنوز "+unanswered+" سؤال بی‌پاسخ مانده است. آیا آزمون را پایان می‌دهید؟"
+    );
+    if(!go) return;
+  }else if(!autoFinish){
+    if(!confirm("آیا از ثبت و پایان آزمون مطمئن هستید؟")) return;
+  }
+
+  submitted=true;
+  clearInterval(timerInterval);
+
+  const duration=Math.min(
+    1200,
+    Math.floor((Date.now()-examStartedAt)/1000)
+  );
+
+  let score=0;
+  questions.forEach((q,index)=>{
+    if(answers[index]!==undefined &&
+       answers[index]===q.correct){
+      score++;
+    }
+  });
+
+  const answerDetails=questions.map((q,index)=>({
+    question:q.q,
+    answer:answers[index]===undefined
+      ? "بدون پاسخ"
+      : q.o[answers[index]],
+    correct:q.o[q.correct]
+  }));
+
+  document.getElementById("examSection").classList.add("hidden");
+  document.getElementById("resultSection").classList.remove("hidden");
+
+  document.getElementById("message").textContent =
+    autoFinish
+    ? "زمان آزمون به پایان رسید. پاسخ‌های ثبت‌شده در حال ارسال هستند."
+    : "آزمون شما پایان یافت. پاسخ‌ها در حال ارسال هستند.";
+
+  const payload={
+    fullName:studentName,
+    score:score,
+    duration:duration,
+    answers:answerDetails
+  };
+
+  try{
+    await fetch(SCRIPT_URL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{
+        "Content-Type":"text/plain;charset=utf-8"
+      },
+      body:JSON.stringify(payload)
+    });
+
+    document.getElementById("message").textContent =
+      "آزمون شما پایان یافت و درخواست ثبت نتیجه ارسال شد. با تشکر از شرکت شما.";
+  }catch(error){
+    document.getElementById("message").textContent =
+      "آزمون پایان یافت، اما ارسال نتیجه با مشکل روبه‌رو شد. لطفاً به مسئول آزمون اطلاع دهید.";
+  }
+}
+</script>
+</body>
+</html>
