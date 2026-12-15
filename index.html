@@ -242,7 +242,7 @@ function renderQuestion(){
     radio.checked=answers[currentQuestion]===index;
     radio.disabled=false;
 
-    radio.addEventListener("change",()=>{
+    radio.addEventListener("click",()=>{
       if(movingToNext) return;
 
       answers[currentQuestion]=index;
